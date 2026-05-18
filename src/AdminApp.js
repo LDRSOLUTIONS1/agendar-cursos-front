@@ -8,6 +8,7 @@ import CursosFavoritosState from "./context/CursosFavoritos/CursosFavoritosState
 import CursosPublicosState from "./context/CursosPublicos/CursosPublicosState";
 import GraficasState from "./context/Graficas/GraficasState";
 import ModelosState from "./context/Modelos/ModelosState";
+import SegmentsState from "./context/Segments/SegmentsState";
 import UsuarioState from "./context/Usuarios/UsuariosState";
 import AppRouter from "./routes/AppRouter";
 
@@ -23,7 +24,9 @@ function AdminApp() {
                   <CursosPublicosState>
                     <CalendarioState>
                       <ModelosState>
-                        <AppRouter />
+                        <SegmentsState>
+                          <AppRouter />
+                        </SegmentsState>
                       </ModelosState>
                     </CalendarioState>
                   </CursosPublicosState>

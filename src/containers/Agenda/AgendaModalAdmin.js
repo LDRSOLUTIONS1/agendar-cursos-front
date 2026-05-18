@@ -3,14 +3,13 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
-import { MenuItem, Select, FormControl, InputLabel } from "@mui/material";
+import { MenuItem   } from "@mui/material";
 import DialogActions from "@mui/material/DialogActions";
-import { Grid, TextField, Box, Typography } from "@mui/material";
+import { Grid, Autocomplete, TextField, Box, Typography } from "@mui/material";
 import { useForm } from "react-hook-form";
 import {
   LocalizationProvider,
   StaticDatePicker,
-  StaticTimePicker,
 } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -59,9 +58,16 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
 
   const {
     register,
+    setValue: setValueForm,
     formState: { errors },
     handleSubmit,
   } = useForm();
+
+  useEffect(() => {
+    register("distribuidor_id", {
+      required: "Debes seleccionar un distribuidor",
+    });
+  }, [register]);
 
   const [values, setValues] = useState([]);
   const [value, setValue] = useState(dayjs());
@@ -256,35 +262,30 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
             </Grid>
             {tipoUsuario === "distribuidor" && (
               <Grid item xs={12}>
-                <TextField
-                  select
+                <Autocomplete
                   fullWidth
-                  label="Selecciona al distribuidor"
-                  defaultValue=""
-                  {...register("distribuidor_id", {
-                    required: "Debes seleccionar un distribuidor",
-                  })}
-                  error={!!errors.distribuidor_id}
-                  helperText={errors.distribuidor_id?.message}
-                  onChange={(e) => {
-                    const distribuidor = distribuidores.find(
-                      (d) => d.id == e.target.value,
-                    );
+                  options={distribuidores}
+                  getOptionLabel={(option) =>
+                    `${option.nombre_comercial} ${option.razon_social || ""}`
+                  }
+                  onChange={(event, newValue) => {
+                    setDistribuidorSeleccionado(newValue);
 
-                    setDistribuidorSeleccionado(distribuidor);
+                    if (newValue) {
+                      setValueForm("distribuidor_id", newValue.id);
+                    } else {
+                      setValueForm("distribuidor_id", "");
+                    }
                   }}
-                >
-                  <MenuItem value="">
-                    <em>-- Selecciona un distribuidor --</em>
-                  </MenuItem>
-
-                  {distribuidores.map((distribuidor) => (
-                    <MenuItem key={distribuidor.id} value={distribuidor.id}>
-                      {distribuidor.nombre_comercial}{" "}
-                      {distribuidor.razon_social}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Selecciona al distribuidor"
+                      error={!!errors.distribuidor_id}
+                      helperText={errors.distribuidor_id?.message}
+                    />
+                  )}
+                />
               </Grid>
             )}
 

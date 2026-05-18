@@ -14,6 +14,7 @@ import CategoriasContext from "../../context/Categorias/CategoriasContext";
 export default function EditCategorias({ open, handleClose, id }) {
   const { UpdateCategorias } = useContext(CategoriasContext);
   const [categoria, saveCategoria] = useState(null);
+
   useEffect(() => {
     let url = `/categories/${id}`;
     MethodGet(url)
@@ -35,6 +36,11 @@ export default function EditCategorias({ open, handleClose, id }) {
     UpdateCategorias(data);
     handleClose();
   };
+
+  const estausEstado = [
+    { id: 1, nombre: "Inactivo" },
+    { id: 2, nombre: "Activo" },
+  ];
 
   return (
     <Dialog open={open} onClose={handleClose}>
@@ -79,6 +85,25 @@ export default function EditCategorias({ open, handleClose, id }) {
                   error={!!errors.description}
                   helperText={errors.description?.message}
                 />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Estado"
+                  defaultValue={categoria.estado}
+                  {...register("estado", {
+                    required: "Debes seleccionar un estado",
+                  })}
+                  error={!!errors.estado}
+                  helperText={errors.estado?.message}
+                >
+                  {estausEstado.map((option) => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.nombre}
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
             </Grid>
           )}

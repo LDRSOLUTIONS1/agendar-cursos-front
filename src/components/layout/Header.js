@@ -38,6 +38,7 @@ import Logo from "../layout/img/FOTON.png";
 import AuthContext from "../../context/Auth/AuthContext";
 import AgendaContext from "../../context/Agenda/AgendaContext";
 import CursosFavoritosContext from "../../context/CursosFavoritos/CursosFavoritosContext";
+import WidgetsIcon from "@mui/icons-material/Widgets";
 
 const drawerWidth = 240;
 
@@ -132,6 +133,7 @@ export default function Header({ children }) {
     1: [
       { name: "Inicio", value: "/Inicio", icon: <HomeIcon /> },
       { name: "Categorías", value: "/Categorias", icon: <CategoryIcon /> },
+      { name: "Segmentos", value: "/Segments", icon: <WidgetsIcon  /> },
       { name: "Modelos", value: "/Modelos", icon: <LocalShippingIcon /> },
       { name: "Cursos", value: "/Cursos", icon: <MenuBookIcon /> },
       {

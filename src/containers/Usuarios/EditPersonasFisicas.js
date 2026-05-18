@@ -67,6 +67,11 @@ export default function EditPersonasFisicas({
   const handleMouseDownPassword = (event) => {
     event.preventDefault();
   };
+
+  const estausEstado = [
+    { id: 1, nombre: "Inactivo" },
+    { id: 2, nombre: "Activo" },
+  ];
   return (
     <Dialog open={open} onClose={handleClose}>
       <DialogTitle>Editar persona física</DialogTitle>
@@ -344,6 +349,25 @@ export default function EditPersonasFisicas({
                     },
                   })}
                 />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Estado"
+                  defaultValue={users.estado}
+                  {...register("estado", {
+                    required: "Debes seleccionar un estado",
+                  })}
+                  error={!!errors.estado}
+                  helperText={errors.estado?.message}
+                >
+                  {estausEstado.map((option) => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.nombre}
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
             </Grid>
           )}

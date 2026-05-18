@@ -13,6 +13,7 @@ import { useContext, useEffect, useState } from "react";
 import UsuariosContext from "../../context/Usuarios/UsuariosContext";
 import EditPersonasFisicas from "../../containers/Usuarios/EditPersonasFisicas";
 import { motion, AnimatePresence } from "framer-motion";
+import { EstadoChip } from "../../utils/EstadoChip";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -87,6 +88,7 @@ export default function TablePersonasFisicas({ users, categorias }) {
               <StyledTableCell>Teléfono </StyledTableCell>
               <StyledTableCell>NO. colaborador</StyledTableCell>
               <StyledTableCell>Tipo de usuario</StyledTableCell>
+              <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -117,7 +119,7 @@ export default function TablePersonasFisicas({ users, categorias }) {
                       </Tooltip>
                     </IconButton>
 
-                    <IconButton
+                    {/* <IconButton
                       size="small"
                       onClick={() => DeleteUsersFisicos(user.id)}
                     >
@@ -130,7 +132,7 @@ export default function TablePersonasFisicas({ users, categorias }) {
                           }}
                         />
                       </Tooltip>
-                    </IconButton>
+                    </IconButton> */}
                   </StyledTableCell>
                   <StyledTableCell data-label="ID">{user.id}</StyledTableCell>
                   <StyledTableCell data-label="Nombre">
@@ -160,6 +162,9 @@ export default function TablePersonasFisicas({ users, categorias }) {
                       3: "Cliente",
                       6: "Subadministrador",
                     }[user.type_user] || "Desconocido"}
+                  </StyledTableCell>
+                  <StyledTableCell data-label="Estado">
+                    <EstadoChip estado={user.estado} />
                   </StyledTableCell>
                 </StyledTableRow>
               ))

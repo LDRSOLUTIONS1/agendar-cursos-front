@@ -13,6 +13,7 @@ import EditCategorias from "../../containers/Categorias/EditCategorias";
 import { useContext, useEffect, useState } from "react";
 import CategoriasContext from "../../context/Categorias/CategoriasContext";
 import { motion, AnimatePresence } from "framer-motion";
+import { EstadoChip } from "../../utils/EstadoChip";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -81,6 +82,7 @@ export default function TableCategorias({ categorias }) {
               <StyledTableCell>ID</StyledTableCell>
               <StyledTableCell>Nombre</StyledTableCell>
               <StyledTableCell>Descripción</StyledTableCell>
+              <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -111,7 +113,7 @@ export default function TableCategorias({ categorias }) {
                           />
                         </Tooltip>
                       </IconButton>
-                      <IconButton
+                      {/* <IconButton
                         size="small"
                         onClick={() => DeleteCategorias(categoria.id)}
                       >
@@ -124,7 +126,7 @@ export default function TableCategorias({ categorias }) {
                             }}
                           />
                         </Tooltip>
-                      </IconButton>
+                      </IconButton> */}
                     </StyledTableCell>
                     <StyledTableCell data-label="ID">
                       {categoria.id}
@@ -135,11 +137,14 @@ export default function TableCategorias({ categorias }) {
                     <StyledTableCell data-label="Descripción">
                       {categoria.description}
                     </StyledTableCell>
+                    <StyledTableCell data-label="Estado">
+                        <EstadoChip estado={categoria.estado} />
+                    </StyledTableCell>
                   </StyledTableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} align="center">
+                  <TableCell colSpan={5} align="center">
                     No hay categorías disponibles
                   </TableCell>
                 </TableRow>

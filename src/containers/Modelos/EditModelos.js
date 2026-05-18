@@ -13,7 +13,7 @@ import ModelosContext from "../../context/Modelos/ModelosContext";
 
 export default function EditModelos({ open, handleClose, id }) {
   const { UpdateModelos } = useContext(ModelosContext);
-  const [modelo, saveModelo] = useState(null);
+  const [modelo, saveModelo] = useState(null);  
   useEffect(() => {
     let url = `/modelos/${id}`;
     MethodGet(url)
@@ -35,6 +35,11 @@ export default function EditModelos({ open, handleClose, id }) {
     UpdateModelos(data);
     handleClose();
   };
+
+    const estausEstado = [
+    { id: 1, nombre: "Inactivo" },
+    { id: 2, nombre: "Activo" },
+  ];
 
   return (
     <Dialog open={open} onClose={handleClose}>
@@ -78,6 +83,25 @@ export default function EditModelos({ open, handleClose, id }) {
                   error={!!errors.nombre_tipo_unidad}
                   helperText={errors.nombre_tipo_unidad?.message}
                 />
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Estado"
+                  defaultValue={modelo.estado}
+                  {...register("estado", {
+                    required: "Debes seleccionar un estado",
+                  })}
+                  error={!!errors.estado}
+                  helperText={errors.estado?.message}
+                >
+                  {estausEstado.map((option) => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.nombre}
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
             </Grid>
           )}

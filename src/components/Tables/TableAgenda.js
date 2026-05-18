@@ -21,6 +21,8 @@ import AgendaContext from "../../context/Agenda/AgendaContext";
 import EditAgenda from "../../containers/Agenda/EditAgenda";
 import { motion, AnimatePresence } from "framer-motion";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
+import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import layoutparticipantes from "../../components/layout/assets/layoutparticipantes.xlsx";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -113,6 +115,15 @@ export default function TableAgenda({ agendas }) {
   const handleClickClose = () => {
     OpenModalUpdate(false);
     saveIdService(null);
+  };
+
+  const handleDownloadFile = () => {
+    const link = document.createElement("a");
+    link.href = layoutparticipantes;
+    link.download = "layoutparticipantes.xlsx";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
@@ -267,25 +278,38 @@ export default function TableAgenda({ agendas }) {
                       )}
 
                     {/* clase realizada */}
-                    {agenda.reservations?.[0]?.status === 4 && 
+                    {agenda.reservations?.[0]?.status === 4 &&
                       (type_user === "1" || type_user === "2") && (
-                      <>
-                        <IconButton
-                          size="small"
-                          onClick={() => handleUploadFile(agenda.reservations?.[0]?.id)}
-                        >
-                          <Tooltip title="Subir archivo" placement="top">
-                            <FileUploadIcon
-                              sx={{
-                                color: "green",
-                                transition: "0.2s",
-                                "&:hover": { scale: "2" },
-                              }}
-                            />
-                          </Tooltip>
-                        </IconButton>
-                      </>
-                    )}
+                        <>
+                          <IconButton size="small" onClick={handleDownloadFile}>
+                            <Tooltip title="Descargar archivo" placement="top">
+                              <FileDownloadIcon
+                                sx={{
+                                  color: "black",
+                                  transition: "0.2s",
+                                  "&:hover": { scale: "2" },
+                                }}
+                              />
+                            </Tooltip>
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            onClick={() =>
+                              handleUploadFile(agenda.reservations?.[0]?.id)
+                            }
+                          >
+                            <Tooltip title="Subir archivo" placement="top">
+                              <FileUploadIcon
+                                sx={{
+                                  color: "green",
+                                  transition: "0.2s",
+                                  "&:hover": { scale: "2" },
+                                }}
+                              />
+                            </Tooltip>
+                          </IconButton>
+                        </>
+                      )}
 
                     {agenda.reservations?.[0]?.status === 2 &&
                       (type_user === "1" || type_user === "2") && (

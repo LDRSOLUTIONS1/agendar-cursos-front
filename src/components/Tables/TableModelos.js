@@ -13,6 +13,7 @@ import { useContext, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ModelosContext from "../../context/Modelos/ModelosContext";
 import EditModelos from "../../containers/Modelos/EditModelos";
+import { EstadoChip } from "../../utils/EstadoChip";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -82,6 +83,7 @@ export default function TableModelos({ modelos }) {
               <StyledTableCell>Marca</StyledTableCell>
               <StyledTableCell>Nombre de segmento</StyledTableCell>
               <StyledTableCell>Nombre de unidad</StyledTableCell>
+              <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -112,7 +114,7 @@ export default function TableModelos({ modelos }) {
                           />
                         </Tooltip>
                       </IconButton>
-                      <IconButton
+                      {/* <IconButton
                         size="small"
                         onClick={() => DeleteModelos(modelo.id)}
                       >
@@ -125,7 +127,7 @@ export default function TableModelos({ modelos }) {
                             }}
                           />
                         </Tooltip>
-                      </IconButton>
+                      </IconButton> */}
                     </StyledTableCell>
                     <StyledTableCell data-label="ID">
                       {modelo.id}
@@ -137,11 +139,14 @@ export default function TableModelos({ modelos }) {
                     <StyledTableCell data-label="Nombre de unidad">
                       {modelo.nombre_tipo_unidad}
                     </StyledTableCell>
+                    <StyledTableCell data-label="Estado">
+                      <EstadoChip estado={modelo.estado} />
+                    </StyledTableCell>
                   </StyledTableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} align="center">
+                  <TableCell colSpan={6} align="center">
                     No hay modelos disponibles
                   </TableCell>
                 </TableRow>
