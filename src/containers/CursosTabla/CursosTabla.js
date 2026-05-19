@@ -77,7 +77,6 @@ const CursosTabla = () => {
             <MenuItem value="">Todos</MenuItem>
             {modelos.map((modelo) => (
               <MenuItem key={modelo.id} value={modelo.id}>
-                {modelo.nombre_segmento} {""}
                 {modelo.nombre_tipo_unidad}
               </MenuItem>
             ))}

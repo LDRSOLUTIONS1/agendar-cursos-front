@@ -12,6 +12,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import { useContext, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ModelosContext from "../../context/Modelos/ModelosContext";
+import SegmentsContext from "../../context/Segments/SegmentsContext";
 import EditModelos from "../../containers/Modelos/EditModelos";
 import { EstadoChip } from "../../utils/EstadoChip";
 
@@ -60,7 +61,7 @@ const TableContainerResponsive = styled(TableContainer)(({ theme }) => ({
   },
 }));
 
-export default function TableModelos({ modelos }) {
+export default function TableModelos({ modelos, segments }) {
   const { DeleteModelos } = useContext(ModelosContext);
   const [modalUpdate, OpenModalUpdate] = useState(false);
   const [id_service, saveIdService] = useState(null);
@@ -134,7 +135,7 @@ export default function TableModelos({ modelos }) {
                     </StyledTableCell>
                     <StyledTableCell data-label="Marca">Foton</StyledTableCell>
                     <StyledTableCell data-label="Nombre de segmento">
-                      {modelo.nombre_segmento}
+                      {modelo?.segment?.name || ""}
                     </StyledTableCell>
                     <StyledTableCell data-label="Nombre de unidad">
                       {modelo.nombre_tipo_unidad}
@@ -159,6 +160,7 @@ export default function TableModelos({ modelos }) {
             open={modalUpdate}
             handleClose={handleClickClose}
             id={id_service}
+            segments={segments}
           />
         )}
       </TableContainerResponsive>

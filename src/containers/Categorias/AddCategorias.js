@@ -51,7 +51,8 @@ BootstrapDialogTitle.propTypes = {
   onClose: PropTypes.func.isRequired,
 };
 
-export default function AddCategorias({ modal, handleClose }) {
+export default function 
+AddCategorias({ modal, handleClose }) {
   const { AddCategorias } = React.useContext(CategoriasContext);
 
   const {

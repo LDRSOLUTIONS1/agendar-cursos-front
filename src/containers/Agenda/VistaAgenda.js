@@ -45,7 +45,7 @@ export default function VistaAgenda(props) {
   const start = agenda.start_date ? new Date(agenda.start_date) : null;
   const end = agenda.end_date ? new Date(agenda.end_date) : null;
   const alumnos = agenda.reservations?.[0]?.participants || [];
-  
+
   const InfoItem = ({ icon: Icon, label, value, color = "primary.main" }) => (
     <Box sx={{ mb: 2, display: "flex", alignItems: "flex-start" }}>
       <Icon fontSize="small" sx={{ mr: 1, mt: "3px", color }} />
@@ -118,7 +118,7 @@ export default function VistaAgenda(props) {
               <InfoItem
                 icon={CategoryIcon}
                 label="Modelo:"
-                value={`${agenda.course?.models?.nombre_segmento}, ${agenda.course?.models?.nombre_tipo_unidad}`}
+                value={`${agenda.course?.models?.nombre_tipo_unidad}`}
               />
               <InfoItem
                 icon={PersonIcon}

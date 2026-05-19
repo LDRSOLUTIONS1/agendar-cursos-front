@@ -34,7 +34,7 @@ function BootstrapDialogTitle(props) {
           onClick={onClose}
           sx={{
             position: "absolute",
-            right: 8, 
+            right: 8,
             top: 8,
             color: (theme) => theme.palette.grey[500],
           }}
@@ -51,7 +51,7 @@ BootstrapDialogTitle.propTypes = {
   onClose: PropTypes.func.isRequired,
 };
 
-export default function AddModelos({ modal, handleClose }) {
+export default function AddModelos({ modal, handleClose, segments }) {
   const { AddModelos } = React.useContext(ModelosContext);
 
   const {
@@ -86,17 +86,22 @@ export default function AddModelos({ modal, handleClose }) {
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <TextField
+                select
                 fullWidth
-                label="Nombre de segmento"
-                {...register("nombre_segmento", {
-                  required: "El nombre de segmento es obligatorio",
-                  minLength: { value: 1, message: "Mínimo 1 caracteres" },
-                  maxLength: { value: 200, message: "Máximo 200 caracteres" },
+                label="Segmento"
+                {...register("segment_id", {
+                  required: "Debes seleccionar un segmento",
                 })}
-                error={!!errors.nombre_segmento}
-                helperText={errors.nombre_segmento?.message}
-              />
-            </Grid> 
+                error={!!errors.segment_id}
+                helperText={errors.segment_id?.message}
+              >
+                {segments.map((option) => (
+                  <MenuItem key={option.id} value={option.id}>
+                    {option.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Grid>
             <Grid item xs={12}>
               <TextField
                 fullWidth

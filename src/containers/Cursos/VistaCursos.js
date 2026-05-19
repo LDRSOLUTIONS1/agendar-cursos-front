@@ -147,9 +147,9 @@ export default function VistaCursos(props) {
                     sx={{ mr: 1, mb: 1 }}
                   />
                 )}
-                {models?.nombre_segmento && (
+                {models?.nombre_tipo_unidad && (
                   <Chip
-                    label={`Modelo: ${models.nombre_segmento} ${models.nombre_tipo_unidad}`}
+                    label={`Modelo: ${models.nombre_tipo_unidad}`}
                     color="primary"
                     sx={{ mb: 1 }}
                   />

@@ -6,12 +6,15 @@ import { motion } from "framer-motion";
 import TableModelos from "../../components/Tables/TableModelos";
 import AddModelos from "./AddModelos";
 import ModelosContext from "../../context/Modelos/ModelosContext";
+import SegmentsContext from "../../context/Segments/SegmentsContext";
 
 const Modelos = () => {
   const { modelos, GetModelos } = useContext(ModelosContext);
+  const { segments, GetSegments} = useContext(SegmentsContext);
 
   useEffect(() => {
     GetModelos();
+    GetSegments();
   }, []);
 
   const [openModal, setOpenModal] = useState(false);
@@ -62,10 +65,15 @@ const Modelos = () => {
           </Button>
         </Grid>
         <Grid item xs={12}>
-          <TableModelos modelos={modelos} />
+          <TableModelos modelos={modelos} segments={segments} />
         </Grid>
       </Grid>
-      <AddModelos modal={openModal} handleClose={handleClose} modelos={modelos} />
+      <AddModelos
+        modal={openModal}
+        handleClose={handleClose}
+        modelos={modelos}
+        segments={segments}
+      />
     </Layout>
   );
 };

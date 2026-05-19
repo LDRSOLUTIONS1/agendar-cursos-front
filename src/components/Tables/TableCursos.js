@@ -109,7 +109,7 @@ export default function TableCursos({ agendas }) {
                     </StyledTableCell>
                     <StyledTableCell data-label="Modelo">
                       {agenda.course.models
-                        ? `${agenda.course.models.nombre_segmento || ""} ${
+                        ? `${
                             agenda.course.models.nombre_tipo_unidad || ""
                           }`.trim()
                         : "Sin modelo"}

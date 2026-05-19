@@ -45,7 +45,7 @@ const ExpandMore = styled((props) => {
   transform: !expand ? "rotate(0deg)" : "rotate(180deg)",
 }));
 
-export default function RecipeReviewCard({ curso, categorias }) {
+export default function RecipeReviewCard({ curso, categorias, segments }) {
   const {
     DeleteCursos,
     AddCursoFavorito,
@@ -214,7 +214,11 @@ export default function RecipeReviewCard({ curso, categorias }) {
             Duración: {curso.duration}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Modelo: {curso.models.nombre_tipo_unidad}
+            {curso.models
+              ? `Modelo: ${curso.models.nombre_tipo_unidad}`
+              : curso.segment
+                ? `Segmento: ${curso.segment.name}`
+                : "Sin asignación"}
           </Typography>
         </CardContent>
       </Link>
@@ -348,6 +352,7 @@ export default function RecipeReviewCard({ curso, categorias }) {
           handleClose={handleClickClose}
           id={id_service}
           categorias={categorias}
+          segments={segments}
         />
       )}
       {id_agendaClient !== null && (

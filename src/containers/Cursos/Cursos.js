@@ -19,6 +19,7 @@ import CategoriasContext from "../../context/Categorias/CategoriasContext";
 import AddIcon from "@mui/icons-material/Add";
 import { motion } from "framer-motion";
 import ModelosContext from "../../context/Modelos/ModelosContext";
+import SegmentsContext from "../../context/Segments/SegmentsContext";
 
 function CustomTabPanel({ children, value, index, ...other }) {
   return (
@@ -55,6 +56,7 @@ const Cursos = () => {
   const { modelos, GetModelos } = useContext(ModelosContext);
   const { cursos, GetCursos } = useContext(CursosContext);
   const type_user = localStorage.getItem("type_user");
+  const { segments, GetSegments } = useContext(SegmentsContext);
 
   const [openModal, setOpenModal] = useState(false);
   const handleClickOpen = () => setOpenModal(true);
@@ -70,6 +72,7 @@ const Cursos = () => {
   useEffect(() => {
     GetCategories();
     GetModelos();
+    GetSegments();
   }, []);
 
   const titles = {
@@ -114,8 +117,8 @@ const Cursos = () => {
               courses.length === 1
                 ? "1fr"
                 : courses.length === 2
-                ? "repeat(2, 1fr)"
-                : "repeat(2, 1fr)",
+                  ? "repeat(2, 1fr)"
+                  : "repeat(2, 1fr)",
             md:
               courses.length <= 3
                 ? `repeat(${courses.length}, 1fr)`
@@ -130,6 +133,7 @@ const Cursos = () => {
             key={curso.id}
             curso={curso}
             categorias={categorias}
+            segments={segments}
           />
         ))}
       </Box>
@@ -244,7 +248,6 @@ const Cursos = () => {
             <MenuItem value="">Todos</MenuItem>
             {modelos.map((modelo) => (
               <MenuItem key={modelo.id} value={modelo.id}>
-                {modelo.nombre_segmento} {""}
                 {modelo.nombre_tipo_unidad}
               </MenuItem>
             ))}
@@ -266,6 +269,7 @@ const Cursos = () => {
         handleClose={handleClose}
         categorias={categorias}
         modelos={modelos}
+        segments={segments}
       />
     </Layout>
   );

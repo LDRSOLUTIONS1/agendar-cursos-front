@@ -12,8 +12,15 @@ import { Grid, MenuItem } from "@mui/material";
 import CursosContext from "../../context/Cursos/CursosContext";
 import ModelosContext from "../../context/Modelos/ModelosContext";
 
-export default function EditCursos({ open, handleClose, id, categorias }) {
+export default function EditCursos({
+  open,
+  handleClose,
+  id,
+  categorias,
+  segments,
+}) {
   const { modelos, GetModelos } = React.useContext(ModelosContext);
+  const [assignmentType, setAssignmentType] = React.useState("");
   const { UpdateCursos } = useContext(CursosContext);
   const [course, saveCourse] = useState(null);
 
@@ -26,6 +33,12 @@ export default function EditCursos({ open, handleClose, id, categorias }) {
     MethodGet(url)
       .then((res) => {
         saveCourse(res.data);
+
+        if (res.data.model_id) {
+          setAssignmentType("model");
+        } else if (res.data.segment_id) {
+          setAssignmentType("segment");
+        }
       })
       .catch((error) => {
         console.log(error);
@@ -34,6 +47,7 @@ export default function EditCursos({ open, handleClose, id, categorias }) {
 
   const {
     register,
+    setValue,
     formState: { errors },
     handleSubmit,
   } = useForm();
@@ -83,7 +97,10 @@ export default function EditCursos({ open, handleClose, id, categorias }) {
                   {...register("description", {
                     required: "La descripción es obligatoria",
                     minLength: { value: 1, message: "Mínimo 1 caracteres" },
-                    maxLength: { value: 1000, message: "Máximo 1000 caracteres" },
+                    maxLength: {
+                      value: 1000,
+                      message: "Máximo 1000 caracteres",
+                    },
                   })}
                   error={!!errors.description}
                   helperText={errors.description?.message}
@@ -115,25 +132,81 @@ export default function EditCursos({ open, handleClose, id, categorias }) {
                 <TextField
                   select
                   fullWidth
-                  label="Selecciona un modelo"
-                  defaultValue={course.model_id}
-                  {...register("model_id", {
-                    required: "Debes seleccionar un modelo",
-                  })}
-                  error={!!errors.model_id}
-                  helperText={errors.model_id?.message}
+                  label="Tipo de asignación"
+                  value={assignmentType}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setAssignmentType(value);
+
+                    if (value === "model") {
+                      setValue("segment_id", "");
+                    }
+
+                    if (value === "segment") {
+                      setValue("model_id", "");
+                    }
+                  }}
                 >
                   <MenuItem value="">
-                    <em>-- Selecciona un modelo --</em>
+                    <em>-- Selecciona una opción --</em>
                   </MenuItem>
-                  {modelos.map((modelo) => (
-                    <MenuItem key={modelo.id} value={modelo.id}>
-                      {modelo.nombre_segmento} {""}
-                      {modelo.nombre_tipo_unidad}
-                    </MenuItem>
-                  ))}
+
+                  <MenuItem value="model">Curso para un modelo</MenuItem>
+
+                  <MenuItem value="segment">Curso para un segmento</MenuItem>
                 </TextField>
               </Grid>
+              {assignmentType === "model" && (
+                <Grid item xs={12}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Selecciona un modelo"
+                    defaultValue={course.model_id}
+                    {...register("model_id", {
+                      required: "Debes seleccionar un modelo",
+                    })}
+                    error={!!errors.model_id}
+                    helperText={errors.model_id?.message}
+                  >
+                    <MenuItem value="">
+                      <em>-- Selecciona un modelo --</em>
+                    </MenuItem>
+                    {modelos.map((modelo) => (
+                      <MenuItem key={modelo.id} value={modelo.id}>
+                        {modelo.nombre_tipo_unidad || ""}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+              )}
+
+              {assignmentType === "segment" && (
+                <Grid item xs={12}>
+                  <TextField
+                    select
+                    fullWidth
+                    label="Selecciona un segmento"
+                    defaultValue={course.segment_id}
+                    {...register("segment_id", {
+                      required: "Debes seleccionar un segmento",
+                    })}
+                    error={!!errors.segment_id}
+                    helperText={errors.segment_id?.message}
+                  >
+                    <MenuItem value="">
+                      <em>-- Selecciona un segmento --</em>
+                    </MenuItem>
+
+                    {segments.map((segmento) => (
+                      <MenuItem key={segmento.id} value={segmento.id}>
+                        {segmento.name}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Grid>
+              )}
+
               <Grid item xs={12}>
                 <TextField
                   select

@@ -3,14 +3,11 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
-import { MenuItem   } from "@mui/material";
+import { MenuItem } from "@mui/material";
 import DialogActions from "@mui/material/DialogActions";
 import { Grid, Autocomplete, TextField, Box, Typography } from "@mui/material";
 import { useForm } from "react-hook-form";
-import {
-  LocalizationProvider,
-  StaticDatePicker,
-} from "@mui/x-date-pickers";
+import { LocalizationProvider, StaticDatePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import { useContext } from "react";
@@ -65,9 +62,14 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
 
   useEffect(() => {
     register("distribuidor_id", {
-      required: "Debes seleccionar un distribuidor",
+      validate: (value) => {
+        if (tipoUsuario === "distribuidor" && !value) {
+          return "Debes seleccionar un distribuidor";
+        }
+        return true;
+      },
     });
-  }, [register]);
+  }, [register, tipoUsuario]);
 
   const [values, setValues] = useState([]);
   const [value, setValue] = useState(dayjs());
@@ -107,6 +109,10 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
   const onSubmit = (data) => {
     if (values.length === 0) return;
 
+    if (tipoUsuario === "cliente" && !data.student_id) return;
+
+    if (tipoUsuario === "distribuidor" && !data.distribuidor_id) return;
+
     const sortedDates = [...values].sort((a, b) => dayjs(a).diff(dayjs(b)));
 
     data.course_id = id;
@@ -126,10 +132,12 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
 
     data.state_id = state;
     data.municipality_id = municipality;
+
     if (tipoUsuario === "distribuidor" && distribuidorSeleccionado) {
       data.name = distribuidorSeleccionado.nombre_comercial;
       data.razon_social = distribuidorSeleccionado.razon_social;
     }
+
     AddAgendasAdmin(data);
     handleClose();
   };
@@ -246,12 +254,27 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
                 fullWidth
                 label="¿Qué tipo deseas seleccionar?"
                 value={tipoUsuario}
-                {...register("tipoUsuario", {
-                  required: "Debes seleccionar una opción",
-                })}
                 error={!!errors.tipoUsuario}
                 helperText={errors.tipoUsuario?.message}
-                onChange={(e) => setTipoUsuario(e.target.value)}
+                {...register("tipoUsuario", {
+                  required: "Debes seleccionar una opción",
+                  onChange: (e) => {
+                    const value = e.target.value;
+
+                    setTipoUsuario(value);
+
+                    if (value === "cliente") {
+                      setDistribuidorSeleccionado(null);
+                      setValueForm("distribuidor_id", "");
+                    }
+
+                    if (value === "distribuidor") {
+                      setValueForm("student_id", "", {
+                        shouldValidate: true,
+                      });
+                    }
+                  },
+                })}
               >
                 <MenuItem value="">
                   <em>-- Selecciona una opción --</em>
@@ -272,9 +295,13 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
                     setDistribuidorSeleccionado(newValue);
 
                     if (newValue) {
-                      setValueForm("distribuidor_id", newValue.id);
+                      setValueForm("distribuidor_id", newValue.id, {
+                        shouldValidate: true,
+                      });
                     } else {
-                      setValueForm("distribuidor_id", "");
+                      setValueForm("distribuidor_id", "", {
+                        shouldValidate: true,
+                      });
                     }
                   }}
                   renderInput={(params) => (
@@ -297,7 +324,12 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
                   label="Selecciona al cliente"
                   defaultValue=""
                   {...register("student_id", {
-                    required: "Debes seleccionar un cliente",
+                    validate: (value) => {
+                      if (tipoUsuario === "cliente" && !value) {
+                        return "Debes seleccionar un cliente";
+                      }
+                      return true;
+                    },
                   })}
                   error={!!errors.student_id}
                   helperText={errors.student_id?.message}

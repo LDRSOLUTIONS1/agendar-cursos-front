@@ -60,7 +60,7 @@ const CursosState = ({ children }) => {
 
       let url = "/course";
 
-     if (type_user === "2") {
+      if (type_user === "2") {
         url = `/indexTypeUserCourse/${user_id}`;
       }
 
@@ -79,18 +79,25 @@ const CursosState = ({ children }) => {
     }
   };
 
-  const AddCursos = (data) => {
-    MethodPost("/course", data)
-      .then((res) => {
-        dispatch({ type: ADD_CURSOS, payload: res.data });
-        Swal.fire({
-          title: "Listo",
-          text: "Curso agregado con éxito",
-          icon: "success",
-        });
-        GetCursos();
-      })
-      .catch(handleError);
+  const AddCursos = async (data) => {
+    try {
+      const res = await MethodPost("/course", data);
+
+      dispatch({ type: ADD_CURSOS, payload: res.data });
+
+      Swal.fire({
+        title: "Listo",
+        text: "Curso agregado con éxito",
+        icon: "success",
+      });
+
+      GetCursos();
+
+      return true;
+    } catch (error) {
+      handleError(error);
+      return false;
+    }
   };
 
   const UpdateCursos = (data) => {

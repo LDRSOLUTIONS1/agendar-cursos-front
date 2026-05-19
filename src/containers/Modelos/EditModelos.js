@@ -11,9 +11,9 @@ import MethodGet from "../../config/service";
 import { Grid, MenuItem } from "@mui/material";
 import ModelosContext from "../../context/Modelos/ModelosContext";
 
-export default function EditModelos({ open, handleClose, id }) {
+export default function EditModelos({ open, handleClose, id, segments }) {
   const { UpdateModelos } = useContext(ModelosContext);
-  const [modelo, saveModelo] = useState(null);  
+  const [modelo, saveModelo] = useState(null);
   useEffect(() => {
     let url = `/modelos/${id}`;
     MethodGet(url)
@@ -36,7 +36,7 @@ export default function EditModelos({ open, handleClose, id }) {
     handleClose();
   };
 
-    const estausEstado = [
+  const estausEstado = [
     { id: 1, nombre: "Inactivo" },
     { id: 2, nombre: "Activo" },
   ];
@@ -58,17 +58,22 @@ export default function EditModelos({ open, handleClose, id }) {
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <TextField
+                  select
                   fullWidth
-                  defaultValue={modelo.nombre_segmento}
-                  label="Nombre de segmento"
-                  {...register("nombre_segmento", {
-                    required: "El nombre de segmento es obligatorio",
-                    minLength: { value: 1, message: "Mínimo 1 caracteres" },
-                    maxLength: { value: 200, message: "Máximo 200 caracteres" },
+                  label="Segmento"
+                  defaultValue={modelo.segment_id}
+                  {...register("segment_id", {
+                    required: "Debes seleccionar un segmento",
                   })}
-                  error={!!errors.nombre_segmento}
-                  helperText={errors.nombre_segmento?.message}
-                />
+                  error={!!errors.segment_id}
+                  helperText={errors.segment_id?.message}
+                >
+                  {segments.map((option) => (
+                    <MenuItem key={option.id} value={option.id}>
+                      {option.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
               </Grid>
               <Grid item xs={12}>
                 <TextField

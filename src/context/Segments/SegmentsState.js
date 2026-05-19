@@ -59,7 +59,7 @@ const SegmentsState = ({ children }) => {
     }
   };
 
-  const AddSegments = (data) => {
+  const AddSegmentos = (data) => {
     MethodPost("/segments", data)
       .then((res) => {
         dispatch({ type: ADD_SEGMENTS, payload: res.data });
@@ -87,32 +87,32 @@ const SegmentsState = ({ children }) => {
       .catch(handleError);
   };
 
-  const DeleteSegments = (id) => {
-    Swal.fire({
-      title: "¿Estás seguro?",
-      text: "El segmento seleccionado será eliminado",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "No, volver",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        MethodDelete(`/segments/${id}`)
-          .then((res) => {
-            dispatch({ type: DELETE_SEGMENTS, payload: id });
-            Swal.fire({
-              title: "Eliminado",
-              text: res.data.mensaje,
-              icon: "success",
-            });
-            GetSegments();
-          })
-          .catch(handleError);
-      }
-    });
-  };
+  // const DeleteSegments = (id) => {
+  //   Swal.fire({
+  //     title: "¿Estás seguro?",
+  //     text: "El segmento seleccionado será eliminado",
+  //     icon: "question",
+  //     showCancelButton: true,
+  //     confirmButtonColor: "#3085d6",
+  //     cancelButtonColor: "#d33",
+  //     confirmButtonText: "Sí, eliminar",
+  //     cancelButtonText: "No, volver",
+  //   }).then((result) => {
+  //     if (result.isConfirmed) {
+  //       MethodDelete(`/segments/${id}`)
+  //         .then((res) => {
+  //           dispatch({ type: DELETE_SEGMENTS, payload: id });
+  //           Swal.fire({
+  //             title: "Eliminado",
+  //             text: res.data.mensaje,
+  //             icon: "success",
+  //           });
+  //           GetSegments();
+  //         })
+  //         .catch(handleError);
+  //     }
+  //   });
+  // };
 
   return (
     <SegmentsContext.Provider
@@ -122,9 +122,9 @@ const SegmentsState = ({ children }) => {
         ErrorsApi: state.ErrorsApi,
         success: state.success,
         GetSegments,
-        AddSegments,
+        AddSegmentos,
         UpdateSegments,
-        DeleteSegments,
+        //DeleteSegments,
       }}
     >
       {children}
