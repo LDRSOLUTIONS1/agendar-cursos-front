@@ -105,7 +105,7 @@ export default function TableAlumnos({ alumnos }) {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} align="center">
+                  <TableCell colSpan={6} align="center">
                     No hay participantes registrados.
                   </TableCell>
                 </TableRow>

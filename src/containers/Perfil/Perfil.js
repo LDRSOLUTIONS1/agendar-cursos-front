@@ -168,7 +168,7 @@ const Perfil = () => {
                       2: "Instructor",
                       3: "Cliente",
                       6: "Subadministrador",
-                    }[user_me.type_user] || "Desconocido"}
+                    }[user_me.type_user] || ""}
                   </Typography>
                   <Typography variant="body1" gutterBottom>
                     Persona:{" "}
@@ -188,9 +188,9 @@ const Perfil = () => {
                             .split("T")[0]
                         }
                       </Typography>
-                      <Typography variant="body1" gutterBottom>
+                      {/* <Typography variant="body1" gutterBottom>
                         CURP: {user_me.curp}
-                      </Typography>
+                      </Typography> */}
                     </>
                   )}
 
@@ -205,9 +205,9 @@ const Perfil = () => {
                     </>
                   )}
 
-                  <Typography variant="body1" gutterBottom>
+                  {/* <Typography variant="body1" gutterBottom>
                     RFC: {user_me.rfc}
-                  </Typography>
+                  </Typography> */}
                   <Typography variant="body1" gutterBottom>
                     Correo: {user_me.email}
                   </Typography>
