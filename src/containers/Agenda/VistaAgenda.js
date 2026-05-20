@@ -117,8 +117,20 @@ export default function VistaAgenda(props) {
               />
               <InfoItem
                 icon={CategoryIcon}
-                label="Modelo:"
-                value={`${agenda.course?.models?.nombre_tipo_unidad}`}
+                label={
+                  agenda.course?.models
+                    ? "Modelo:"
+                    : agenda.course?.segment
+                      ? "Segmento:"
+                      : "Asignación:"
+                }
+                value={
+                  agenda.course?.models
+                    ? `${agenda.course.models.nombre_tipo_unidad}`
+                    : agenda.course?.segment
+                      ? `${agenda.course.segment.name}`
+                      : "Sin asignación"
+                }
               />
               <InfoItem
                 icon={PersonIcon}

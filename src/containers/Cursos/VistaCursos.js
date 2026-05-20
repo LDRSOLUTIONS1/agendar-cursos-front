@@ -32,7 +32,7 @@ export default function VistaCursos(props) {
   const { id } = props.match.params;
 
   const [curso, setCurso] = useState(null);
-
+  
   const [modalAgendaClient, openModalAgendaClient] = useState(false);
   const [modalAgendaAdmin, openModalAgendaAdmin] = useState(false);
 
@@ -71,6 +71,7 @@ export default function VistaCursos(props) {
     images = [],
     category = {},
     models = {},
+    segment = {},
     user = {},
     schedules = [],
     reservations = [],
@@ -151,6 +152,13 @@ export default function VistaCursos(props) {
                   <Chip
                     label={`Modelo: ${models.nombre_tipo_unidad}`}
                     color="primary"
+                    sx={{ mb: 1 }}
+                  />
+                )}
+                {segment?.name && (
+                  <Chip
+                    label={`Segmento: ${segment.name}`}
+                    color="secondary"
                     sx={{ mb: 1 }}
                   />
                 )}
