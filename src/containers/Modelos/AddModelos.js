@@ -105,7 +105,7 @@ export default function AddModelos({ modal, handleClose, segments }) {
             <Grid item xs={12}>
               <TextField
                 fullWidth
-                label="Nombre de unidad"
+                label="Modelo"
                 {...register("nombre_tipo_unidad", {
                   required: "El nombre de unidad es obligatorio",
                   minLength: { value: 1, message: "Mínimo 1 caracteres" },

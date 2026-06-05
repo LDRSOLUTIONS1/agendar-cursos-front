@@ -80,7 +80,7 @@ export default function TableCategorias({ categorias }) {
             <TableRow>
               <StyledTableCell>Acciones</StyledTableCell>
               <StyledTableCell>ID</StyledTableCell>
-              <StyledTableCell>Nombre</StyledTableCell>
+              <StyledTableCell>Categoría</StyledTableCell>
               <StyledTableCell>Descripción</StyledTableCell>
               <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
@@ -131,7 +131,7 @@ export default function TableCategorias({ categorias }) {
                     <StyledTableCell data-label="ID">
                       {categoria.id}
                     </StyledTableCell>
-                    <StyledTableCell data-label="Nombre">
+                    <StyledTableCell data-label="Categoría">
                       {categoria.name}
                     </StyledTableCell>
                     <StyledTableCell data-label="Descripción">

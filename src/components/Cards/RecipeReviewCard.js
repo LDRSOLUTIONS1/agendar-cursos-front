@@ -25,7 +25,7 @@ import {
 } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import Default from "../layout/img/default.webp";
+import Default from "../layout/gif/img.gif";
 import CheckIcon from "@mui/icons-material/Check";
 import EditCursos from "../../containers/Cursos/EditCursos";
 import ModalMultimedia from "../../containers/Cursos/ModalMultimedia";
@@ -56,7 +56,7 @@ export default function RecipeReviewCard({ curso, categorias, segments }) {
   const type_user = localStorage.getItem("type_user");
   const user_id = localStorage.getItem("user_id");
 
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [modalMultimedia, openModalMultimedia] = useState(false);
   const [modalUpdate, OpenModalUpdate] = useState(false);
   const [modalAgendaClient, openModalAgendaClient] = useState(false);
@@ -167,10 +167,29 @@ export default function RecipeReviewCard({ curso, categorias, segments }) {
             </IconButton>
           )
         }
+        // title={
+        //   <Typography variant="subtitle1" gutterBottom>
+        //     {curso.title}
+        //   </Typography>
+        // }
         title={
-          <Typography variant="subtitle1" gutterBottom>
-            {curso.title}
-          </Typography>
+          <Tooltip title={curso.title}>
+            <Typography
+              variant="subtitle1"
+              sx={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                lineHeight: 1.3,
+                minHeight: "2.6em",
+                fontWeight: 600,
+              }}
+            >
+              {curso.title}
+            </Typography>
+          </Tooltip>
         }
         subheader={curso.category?.name}
       />
@@ -182,7 +201,14 @@ export default function RecipeReviewCard({ curso, categorias, segments }) {
         >
           <CardMedia
             component="img"
-            sx={{ width: "100%", height: { xs: 150, sm: 180, md: 200 } }}
+            //sx={{ width: "100%", height: { xs: 150, sm: 180, md: 200 } }}
+            sx={{
+              width: "70%",
+              height: "70%",
+              aligItems: "center",
+              justifyContent: "center",
+              margin: "0 auto",
+            }}
             image={curso.image?.url || Default}
             alt={curso.title}
           />
@@ -296,49 +322,49 @@ export default function RecipeReviewCard({ curso, categorias, segments }) {
           <Typography variant="body2" sx={{ mb: 1 }}>
             Descripción: {curso.description}
           </Typography>
-
-          {curso.status !== 2 && type_user === "1" && (
-            <Button
-              onClick={() => handleOpenAgendaAdmin(curso.id)}
-              fullWidth
-              variant="contained"
-              sx={{
-                bgcolor: "#1976D2",
-                color: "white",
-                "&:hover": {
-                  bgcolor: "#1976D2",
-                  boxShadow: 3,
-                  transform: "scale(1.05)",
-                },
-                borderRadius: 3,
-                py: 1.5,
-                fontWeight: "bold",
-                boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
-                transition: "all 0.3s ease",
-              }}
-              component={motion.button}
-              whileTap={{ scale: 0.95 }}
-            >
-              <MessageIcon sx={{ mr: 1 }} />
-              Agendar este curso
-            </Button>
-          )}
-          {(type_user === "3" || type_user === "7") && curso.status !== 2 && (
-            <Button
-              onClick={() => handleOpenAgendaClient(curso.id, curso.user_id)}
-              fullWidth
-              variant="contained"
-              sx={{
-                bgcolor: "#1976D2",
-                "&:hover": { bgcolor: "#1565C0", transform: "scale(1.05)" },
-              }}
-            >
-              <MessageIcon sx={{ mr: 1 }} />
-              Me interesa este curso
-            </Button>
-          )}
         </CardContent>
       </Collapse>
+
+      {curso.status !== 2 && type_user === "1" && (
+        <Button
+          onClick={() => handleOpenAgendaAdmin(curso.id)}
+          fullWidth
+          variant="contained"
+          sx={{
+            bgcolor: "#1976D2",
+            color: "white",
+            "&:hover": {
+              bgcolor: "#1976D2",
+              boxShadow: 3,
+              transform: "scale(1.05)",
+            },
+            borderRadius: 3,
+            py: 1.5,
+            fontWeight: "bold",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+            transition: "all 0.3s ease",
+          }}
+          component={motion.button}
+          whileTap={{ scale: 0.95 }}
+        >
+          <MessageIcon sx={{ mr: 1 }} />
+          Agendar este curso
+        </Button>
+      )}
+      {(type_user === "3" || type_user === "7") && curso.status !== 2 && (
+        <Button
+          onClick={() => handleOpenAgendaClient(curso.id, curso.user_id)}
+          fullWidth
+          variant="contained"
+          sx={{
+            bgcolor: "#1976D2",
+            "&:hover": { bgcolor: "#1565C0", transform: "scale(1.05)" },
+          }}
+        >
+          <MessageIcon sx={{ mr: 1 }} />
+          Me interesa este curso
+        </Button>
+      )}
       {id_user !== null && (
         <ModalMultimedia
           open={modalMultimedia}

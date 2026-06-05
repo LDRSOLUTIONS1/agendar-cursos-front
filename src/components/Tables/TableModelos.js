@@ -82,8 +82,8 @@ export default function TableModelos({ modelos, segments }) {
               <StyledTableCell>Acciones</StyledTableCell>
               <StyledTableCell>ID</StyledTableCell>
               <StyledTableCell>Marca</StyledTableCell>
-              <StyledTableCell>Nombre de segmento</StyledTableCell>
-              <StyledTableCell>Nombre de unidad</StyledTableCell>
+              <StyledTableCell>Segmento</StyledTableCell>
+              <StyledTableCell>Modelo</StyledTableCell>
               <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
           </TableHead>
@@ -134,10 +134,10 @@ export default function TableModelos({ modelos, segments }) {
                       {modelo.id}
                     </StyledTableCell>
                     <StyledTableCell data-label="Marca">Foton</StyledTableCell>
-                    <StyledTableCell data-label="Nombre de segmento">
+                    <StyledTableCell data-label="Segmento">
                       {modelo?.segment?.name || ""}
                     </StyledTableCell>
-                    <StyledTableCell data-label="Nombre de unidad">
+                    <StyledTableCell data-label="Modelo">
                       {modelo.nombre_tipo_unidad}
                     </StyledTableCell>
                     <StyledTableCell data-label="Estado">

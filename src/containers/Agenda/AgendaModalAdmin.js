@@ -71,6 +71,17 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
     });
   }, [register, tipoUsuario]);
 
+  useEffect(() => {
+    register("student_id", {
+      validate: (value) => {
+        if (tipoUsuario === "cliente" && !value) {
+          return "Debes seleccionar un cliente";
+        }
+        return true;
+      },
+    });
+  }, [register, tipoUsuario]);
+
   const [values, setValues] = useState([]);
   const [value, setValue] = useState(dayjs());
 
@@ -318,33 +329,28 @@ export default function AgendaModalAdmin({ open, handleClose, id }) {
 
             {tipoUsuario === "cliente" && (
               <Grid item xs={12}>
-                <TextField
-                  select
+                <Autocomplete
                   fullWidth
-                  label="Selecciona al cliente"
-                  defaultValue=""
-                  {...register("student_id", {
-                    validate: (value) => {
-                      if (tipoUsuario === "cliente" && !value) {
-                        return "Debes seleccionar un cliente";
-                      }
-                      return true;
-                    },
-                  })}
-                  error={!!errors.student_id}
-                  helperText={errors.student_id?.message}
-                >
-                  <MenuItem value="">
-                    <em>-- Selecciona un cliente --</em>
-                  </MenuItem>
-                  {clients.map((client) => (
-                    <MenuItem key={client.id} value={client.id}>
-                      {client.name} {client.first_last_name}{" "}
-                      {client.second_last_name}
-                      {client.razon_social}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  options={clients}
+                  getOptionLabel={(option) =>
+                    `${option.name || ""} ${option.first_last_name || ""} ${
+                      option.second_last_name || ""
+                    } ${option.razon_social || ""}`
+                  }
+                  onChange={(event, newValue) => {
+                    setValueForm("student_id", newValue ? newValue.id : "", {
+                      shouldValidate: true,
+                    });
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Selecciona al cliente"
+                      error={!!errors.student_id}
+                      helperText={errors.student_id?.message}
+                    />
+                  )}
+                />
               </Grid>
             )}
             <Grid item xs={12}>

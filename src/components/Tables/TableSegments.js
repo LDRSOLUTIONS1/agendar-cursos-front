@@ -77,7 +77,7 @@ export default function TableSegments({ segments }) {
             <TableRow>
               <StyledTableCell>Acciones</StyledTableCell>
               <StyledTableCell>ID</StyledTableCell>
-              <StyledTableCell>Nombre</StyledTableCell>
+              <StyledTableCell>Segmento</StyledTableCell>
               <StyledTableCell>Descripción</StyledTableCell>
               <StyledTableCell>Estado</StyledTableCell>
             </TableRow>
@@ -128,7 +128,7 @@ export default function TableSegments({ segments }) {
                     <StyledTableCell data-label="ID">
                       {segment.id}
                     </StyledTableCell>
-                    <StyledTableCell data-label="Nombre">
+                    <StyledTableCell data-label="Segmento">
                       {segment.name}
                     </StyledTableCell>
                     <StyledTableCell data-label="Descripción">

@@ -79,7 +79,7 @@ export default function EditModelos({ open, handleClose, id, segments }) {
                 <TextField
                   fullWidth
                   defaultValue={modelo.nombre_tipo_unidad}
-                  label="Nombre de unidad"
+                  label="Modelo"
                   {...register("nombre_tipo_unidad", {
                     required: "El nombre de unidad es obligatorio",
                     minLength: { value: 1, message: "Mínimo 1 caracteres" },

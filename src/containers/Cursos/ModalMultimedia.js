@@ -8,7 +8,7 @@ import { Box, Grid, IconButton, InputLabel, Tooltip } from "@mui/material";
 import { makeStyles } from "@mui/styles";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import AuthContext from "../../context/Auth/AuthContext";
-import Default from "../../components/layout/img/default.webp";
+import Default from "../../components/layout/gif/addimg.gif";
 import CursosContext from "../../context/Cursos/CursosContext";
 
 const useStyles = makeStyles({
