@@ -22,7 +22,7 @@ import EditAgenda from "../../containers/Agenda/EditAgenda";
 import { motion, AnimatePresence } from "framer-motion";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
-import layoutparticipantes from "../../components/layout/assets/layoutparticipantes.xlsx";
+import { Chip } from "@mui/material";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -92,6 +92,7 @@ export default function TableAgenda({ agendas }) {
     ClassDone,
     Reschedule,
     handleUploadFile,
+    handleDownloadTemplate,
   } = useContext(AgendaContext);
   let type_user = localStorage.getItem("type_user");
 
@@ -117,13 +118,8 @@ export default function TableAgenda({ agendas }) {
     saveIdService(null);
   };
 
-  const handleDownloadFile = () => {
-    const link = document.createElement("a");
-    link.href = layoutparticipantes;
-    link.download = "layoutparticipantes.xlsx";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownloadFile = (reservationId) => {
+    handleDownloadTemplate(reservationId);
   };
 
   return (
@@ -281,13 +277,21 @@ export default function TableAgenda({ agendas }) {
                     {agenda.reservations?.[0]?.status === 4 &&
                       (type_user === "1" || type_user === "2") && (
                         <>
-                          <IconButton size="small" onClick={handleDownloadFile}>
-                            <Tooltip title="Descargar archivo" placement="top">
+                          <IconButton
+                            size="small"
+                            onClick={() =>
+                              handleDownloadFile(agenda.reservations?.[0]?.id)
+                            }
+                          >
+                            <Tooltip
+                              title="Descargar formato de asistencia Excel"
+                              placement="top"
+                            >
                               <FileDownloadIcon
                                 sx={{
-                                  color: "black",
+                                  color: "#1B365D",
                                   transition: "0.2s",
-                                  "&:hover": { scale: "2" },
+                                  "&:hover": { scale: "1.4" },
                                 }}
                               />
                             </Tooltip>
@@ -298,12 +302,15 @@ export default function TableAgenda({ agendas }) {
                               handleUploadFile(agenda.reservations?.[0]?.id)
                             }
                           >
-                            <Tooltip title="Subir archivo" placement="top">
+                            <Tooltip
+                              title="Subir / actualizar lista de asistencia"
+                              placement="top"
+                            >
                               <FileUploadIcon
                                 sx={{
                                   color: "green",
                                   transition: "0.2s",
-                                  "&:hover": { scale: "2" },
+                                  "&:hover": { scale: "1.4" },
                                 }}
                               />
                             </Tooltip>
@@ -398,9 +405,8 @@ export default function TableAgenda({ agendas }) {
 
                   <StyledTableCell data-label="Instructor">
                     {agenda.instructor ? (
-                      `${agenda.instructor.name || ""} ${
-                        agenda.instructor.first_last_name || ""
-                      } ${agenda.instructor.second_last_name || ""}`.trim()
+                      `${agenda.instructor.name || ""} ${agenda.instructor.first_last_name || ""
+                        } ${agenda.instructor.second_last_name || ""}`.trim()
                     ) : (
                       <span style={{ color: "red" }}>Sin Instructor</span>
                     )}
@@ -414,12 +420,40 @@ export default function TableAgenda({ agendas }) {
                       ),
                     }}
                   >
-                    {{
-                      1: "Pendiente de confirmación",
-                      2: "Confirmada",
-                      3: "Cancelada",
-                      4: "Realizada",
-                    }[agenda.reservations?.[0]?.status] || "Desconocido"}
+                    <div>
+                      {{
+                        1: "Pendiente de confirmación",
+                        2: "Confirmada",
+                        3: "Cancelada",
+                        4: "Realizada",
+                      }[agenda.reservations?.[0]?.status] || "Desconocido"}
+                    </div>
+                    {agenda.reservations?.[0]?.status === 4 && (
+                      <Chip
+                        size="small"
+                        label={
+                          (agenda.reservations?.[0]?.participants_count || 0) > 0
+                            ? `${agenda.reservations[0].participants_count} asistentes`
+                            : "Lista pendiente"
+                        }
+                        sx={{
+                          mt: 0.5,
+                          height: 20,
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          bgcolor:
+                            (agenda.reservations?.[0]?.participants_count || 0) >
+                              0
+                              ? "#E8F5E9"
+                              : "#FFF3E0",
+                          color:
+                            (agenda.reservations?.[0]?.participants_count || 0) >
+                              0
+                              ? "#1B5E20"
+                              : "#E65100",
+                        }}
+                      />
+                    )}
                   </StyledTableCell>
                 </StyledTableRow>
               ))

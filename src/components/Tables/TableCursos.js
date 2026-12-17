@@ -6,6 +6,9 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
+import { Chip, IconButton, Tooltip } from "@mui/material";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import { motion, AnimatePresence } from "framer-motion";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -76,6 +79,7 @@ export default function TableCursos({ agendas }) {
         <Table aria-label="tabla de categorias">
           <TableHead>
             <TableRow>
+              <StyledTableCell>Acciones</StyledTableCell>
               <StyledTableCell>ID</StyledTableCell>
               <StyledTableCell>Curso</StyledTableCell>
               <StyledTableCell>Modelo</StyledTableCell>
@@ -100,6 +104,15 @@ export default function TableCursos({ agendas }) {
                     transition={{ duration: 0.3 }}
                     whileHover={{ scale: 1.02, backgroundColor: "#E3F2FD" }}
                   >
+                    <StyledTableCell data-label="Acciones">
+                      <Link to={`/Agenda/${agenda.id}`}>
+                        <IconButton size="small">
+                          <Tooltip title="Ver ficha y lista de asistencia" placement="top">
+                            <VisibilityIcon sx={{ color: "#1B365D" }} />
+                          </Tooltip>
+                        </IconButton>
+                      </Link>
+                    </StyledTableCell>
                     <StyledTableCell data-label="ID">
                       {agenda.id}
                     </StyledTableCell>
@@ -177,18 +190,47 @@ export default function TableCursos({ agendas }) {
                         ),
                       }}
                     >
-                      {{
-                        1: "Pendiente de confirmación",
-                        2: "Confirmada",
-                        3: "Cancelada",
-                        4: "Realizada",
-                      }[agenda.reservations?.[0]?.status] || "Desconocido"}
+                      <div>
+                        {{
+                          1: "Pendiente de confirmación",
+                          2: "Confirmada",
+                          3: "Cancelada",
+                          4: "Realizada",
+                        }[agenda.reservations?.[0]?.status] || "Desconocido"}
+                      </div>
+                      {agenda.reservations?.[0]?.status === 4 && (
+                        <Chip
+                          size="small"
+                          label={
+                            (agenda.reservations?.[0]?.participants_count ||
+                              0) > 0
+                              ? `${agenda.reservations[0].participants_count} asistentes`
+                              : "Lista pendiente"
+                          }
+                          sx={{
+                            mt: 0.5,
+                            height: 20,
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            bgcolor:
+                              (agenda.reservations?.[0]?.participants_count ||
+                                0) > 0
+                                ? "#E8F5E9"
+                                : "#FFF3E0",
+                            color:
+                              (agenda.reservations?.[0]?.participants_count ||
+                                0) > 0
+                                ? "#1B5E20"
+                                : "#E65100",
+                          }}
+                        />
+                      )}
                     </StyledTableCell>
                   </StyledTableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={9} align="center">
+                  <TableCell colSpan={10} align="center">
                     No hay cursos disponibles
                   </TableCell>
                 </TableRow>

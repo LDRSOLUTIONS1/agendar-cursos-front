@@ -1,9 +1,22 @@
-import React, { useReducer } from "react";
+import React, { useCallback, useEffect, useReducer } from "react";
 import AuthContext from "./AuthContext";
 import AuthReducer from "./AuthReducer";
+import clientAxios from "../../config/Axios";
 import MethodGet, { MethodPost } from "../../config/service";
 import tokenAuth from "../../config/TokenAuth";
 import headerConfig from "../../config/imageHeaders";
+import { IS_JWT_AUTH, INTRANET_LOGIN_URL } from "../../config/AuthConfig";
+import {
+  clearStoredSession,
+  getStoredAuthSource,
+  isHandlingSessionTermination,
+  isIntranetStoredSession,
+  resetSessionTermination,
+  setStoredAuthSource,
+  subscribeSessionExpired,
+  triggerSessionExpired,
+  triggerSessionUserChanged,
+} from "../../config/SessionManager";
 import Swal from "sweetalert2";
 
 import {
@@ -27,37 +40,218 @@ const AuthState = (props) => {
     user_me: null,
     cargando: true,
     success: false,
+    sessionExpired: false,
   };
 
   const [state, dispatch] = useReducer(AuthReducer, initialState);
 
-  const usuarioAutenticado = async (datos) => {
-    const token = localStorage.getItem("token");
+  useEffect(() => {
+    return subscribeSessionExpired(() => {
+      dispatch({
+        type: LOGIN_ERROR,
+      });
+    });
+  }, []);
 
-    if (token) {
-      tokenAuth(token);
+  const fetchAuthenticatedUser = useCallback(async () => {
+    const { data } = await clientAxios.get("/user", {
+      headers: { "X-Skip-Session-Interceptor": "1" },
+    });
+
+    localStorage.setItem("type_user", data.type_user);
+    localStorage.setItem("user_id", data.id);
+
+    if (data.auth_source) {
+      setStoredAuthSource(data.auth_source);
+    } else if (!getStoredAuthSource()) {
+      setStoredAuthSource("credentials");
     }
 
-    MethodGet("/user")
-      .then(({ data }) => {
-        localStorage.setItem("type_user", data.type_user);
-        localStorage.setItem("user_id", data.id);
-        dispatch({
-          type: OBTENER_USUARIO,
-          payload: data,
-        });
-      })
-      .catch((error) => {
+    dispatch({
+      type: OBTENER_USUARIO,
+      payload: data,
+    });
+
+    return data;
+  }, []);
+
+  const usuarioAutenticado = useCallback(async () => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      dispatch({
+        type: LOGIN_ERROR,
+      });
+      return;
+    }
+
+    tokenAuth(token);
+
+    try {
+      await fetchAuthenticatedUser();
+    } catch (error) {
+      const code = error?.response?.data?.code;
+      const message = error?.response?.data?.message;
+
+      if (code === "INTRANET_USER_MISMATCH") {
+        triggerSessionUserChanged();
+        return;
+      }
+
+      if (
+        code === "INTRANET_SESSION_EXPIRED" ||
+        (IS_JWT_AUTH && isIntranetStoredSession())
+      ) {
+        triggerSessionExpired(message);
+        return;
+      }
+
+      clearStoredSession();
+      dispatch({
+        type: LOGIN_ERROR,
+      });
+    }
+  }, [fetchAuthenticatedUser]);
+
+  const cameFromIntranetReferrer = useCallback(() => {
+    try {
+      if (!document.referrer) {
+        return false;
+      }
+      const intranetHost = new URL(INTRANET_LOGIN_URL).hostname.toLowerCase();
+      const referrerHost = new URL(document.referrer).hostname.toLowerCase();
+      return referrerHost === intranetHost;
+    } catch (e) {
+      return false;
+    }
+  }, []);
+
+  const loginWithIntranetCookie = useCallback(
+    async ({ silentIfUnauthenticated = true } = {}) => {
+      try {
+        const { data } = await clientAxios.post("/login/intranet", null);
+
+        resetSessionTermination();
+        localStorage.setItem("token", data.token);
+        if (data?.user?.type_user !== undefined && data?.user?.type_user !== null) {
+          localStorage.setItem("type_user", data.user.type_user);
+        }
+        if (data?.user?.id !== undefined && data?.user?.id !== null) {
+          localStorage.setItem("user_id", data.user.id);
+        }
+        setStoredAuthSource(data.auth_source || "intranet");
+        tokenAuth(data.token);
+
+        await fetchAuthenticatedUser();
+      } catch (error) {
+        const status = error?.response?.status;
+        const code = error?.response?.data?.code;
+        const message = error?.response?.data?.message;
+
+        if (code === "INTRANET_SESSION_EXPIRED") {
+          triggerSessionExpired(message);
+          return;
+        }
+
+        if (status === 401 || code === "INTRANET_COOKIE_MISSING") {
+          if (!silentIfUnauthenticated || cameFromIntranetReferrer()) {
+            triggerSessionExpired(message);
+            return;
+          }
+
+          clearStoredSession();
+          dispatch({
+            type: LOGIN_ERROR,
+          });
+          return;
+        }
+
+        clearStoredSession();
         dispatch({
           type: LOGIN_ERROR,
         });
-      });
-  };
+      }
+    },
+    [cameFromIntranetReferrer, fetchAuthenticatedUser],
+  );
+
+  const initializeJwtSession = useCallback(async () => {
+    const existingToken = localStorage.getItem("token");
+    const wasIntranetSession = isIntranetStoredSession();
+
+    if (existingToken) {
+      tokenAuth(existingToken);
+
+      try {
+        await fetchAuthenticatedUser();
+        return;
+      } catch (error) {
+        const code = error?.response?.data?.code;
+        const message = error?.response?.data?.message;
+
+        if (code === "INTRANET_USER_MISMATCH") {
+          triggerSessionUserChanged();
+          return;
+        }
+
+        if (code === "INTRANET_SESSION_EXPIRED") {
+          triggerSessionExpired(message);
+          return;
+        }
+
+        clearStoredSession();
+
+        if (wasIntranetSession) {
+          await loginWithIntranetCookie({ silentIfUnauthenticated: false });
+          return;
+        }
+      }
+    }
+
+    // Modo híbrido: si viene desde Intranet con cookie válida, inicia sesión automáticamente;
+    // si es cliente externo sin cookie, deja disponible el Login normal sin alerta ni redirección.
+    await loginWithIntranetCookie({ silentIfUnauthenticated: true });
+  }, [fetchAuthenticatedUser, loginWithIntranetCookie]);
+
+  const verifyIntranetSession = useCallback(async () => {
+    if (
+      !IS_JWT_AUTH ||
+      !isIntranetStoredSession() ||
+      isHandlingSessionTermination()
+    ) {
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      triggerSessionExpired();
+      return;
+    }
+
+    tokenAuth(token);
+
+    try {
+      await clientAxios.get("/session/check");
+    } catch (error) {
+      // Los errores 401 de sesión expirada o cambio de usuario son atendidos
+      // por el interceptor global de Axios. Errores de red transitorios no expulsan.
+    }
+  }, []);
 
   const iniciarSesion = (datos) => {
     let url = "/login";
     MethodPost(url, datos)
       .then((res) => {
+        resetSessionTermination();
+        localStorage.setItem("token", res.data.token);
+        if (res.data?.user?.type_user !== undefined && res.data?.user?.type_user !== null) {
+          localStorage.setItem("type_user", res.data.user.type_user);
+        }
+        if (res.data?.user?.id !== undefined && res.data?.user?.id !== null) {
+          localStorage.setItem("user_id", res.data.user.id);
+        }
+        setStoredAuthSource(res.data.auth_source || "credentials");
+        tokenAuth(res.data.token);
         dispatch({
           type: LOGIN_EXITOSO,
           payload: res.data,
@@ -98,31 +292,48 @@ const AuthState = (props) => {
       });
   };
 
-  const loginExterno = async (collaborator_number) => {
-    try {
-      const { data } = await MethodPost(`/login/${collaborator_number}`);
+  const loginExterno = useCallback(
+    async (collaborator_number) => {
+      if (!collaborator_number && IS_JWT_AUTH) {
+        await initializeJwtSession();
+        return;
+      }
 
-      dispatch({
-        type: LOGIN_EXITOSO,
-        payload: data,
-      });
+      try {
+        const { data } = await MethodPost(`/login/${collaborator_number}`);
 
-      localStorage.setItem("token", data.token);
+        resetSessionTermination();
+        localStorage.setItem("token", data.token);
+        if (data?.user?.type_user !== undefined && data?.user?.type_user !== null) {
+          localStorage.setItem("type_user", data.user.type_user);
+        }
+        if (data?.user?.id !== undefined && data?.user?.id !== null) {
+          localStorage.setItem("user_id", data.user.id);
+        }
+        setStoredAuthSource(data.auth_source || "collaborator");
+        tokenAuth(data.token);
 
-      await usuarioAutenticado();
-    } catch (error) {
-      console.error("Error al autenticar externamente:", error);
-      dispatch({
-        type: LOGIN_ERROR,
-      });
-    }
-  };
+        await usuarioAutenticado();
+      } catch (error) {
+        console.error("Error al autenticar externamente:", error);
+        clearStoredSession();
+        dispatch({
+          type: LOGIN_ERROR,
+        });
+      }
+    },
+    [initializeJwtSession, usuarioAutenticado],
+  );
 
   const Register = (datos) => {
     let url = "/register";
     MethodPost(url, datos)
       .then((res) => {
         const token = res.data.token;
+        resetSessionTermination();
+        localStorage.setItem("token", token);
+        setStoredAuthSource(res.data.auth_source || "credentials");
+        tokenAuth(token);
         dispatch({
           type: REGISTRO_EXITOSO,
           payload: res.data,
@@ -132,7 +343,6 @@ const AuthState = (props) => {
           text: "Su cuenta ha sido creada correctamente.",
           icon: "success",
         });
-        localStorage.setItem("token", token);
         usuarioAutenticado();
       })
       .catch((error) => {
@@ -171,9 +381,7 @@ const AuthState = (props) => {
       cancelButtonText: "Cancelar",
     }).then((result) => {
       if (result.isConfirmed) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("type_user");
-        localStorage.removeItem("user_id");
+        clearStoredSession();
         dispatch({
           type: CERRAR_SESION,
         });
@@ -208,7 +416,7 @@ const AuthState = (props) => {
   const ChangePasswordUser = (datos) => {
     let url = "/resetPassword";
     MethodPost(url, datos)
-      .then((res) => {
+      .then(() => {
         Swal.fire({
           title: "Contraseña",
           text: "Modificada correctamente",
@@ -256,7 +464,7 @@ const AuthState = (props) => {
       .catch((error) => {
         Swal.fire({
           title: "Error",
-          text: error.response.data.message,
+          text: error?.response?.data?.message || "No se pudo actualizar la información.",
           icon: "error",
         });
         dispatch({
@@ -327,7 +535,7 @@ const AuthState = (props) => {
   const ResetPassword = (datos) => {
     let url = "/forgotPassword";
     MethodPost(url, datos)
-      .then((res) => {
+      .then(() => {
         Swal.fire({
           title: "Verificado",
           text: "Se ha enviado un correo electrónico con tu nueva contraseña generada.",
@@ -339,7 +547,7 @@ const AuthState = (props) => {
       .catch((error) => {
         Swal.fire({
           title: "Error",
-          text: error.response.data.error,
+          text: error?.response?.data?.error || "Ocurrió un error al recuperar la contraseña.",
           icon: "error",
         });
       });
@@ -358,6 +566,8 @@ const AuthState = (props) => {
         iniciarSesion,
         loginExterno,
         usuarioAutenticado,
+        initializeJwtSession,
+        verifyIntranetSession,
         cerrarSesion,
         UserMe,
         ChangePasswordUser,

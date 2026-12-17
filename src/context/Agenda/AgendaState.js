@@ -2,6 +2,9 @@ import React, { useReducer } from "react";
 import AgendaContext from "./AgendaContext";
 import AgendaReducer from "./AgendaReducer";
 import MethodGet, { MethodPost, MethodPut } from "../../config/service";
+import clienteAxios from "../../config/Axios";
+import fileDownload from "js-file-download";
+import layoutparticipantes from "../../components/layout/assets/layoutparticipantes.xlsx";
 import Swal from "sweetalert2";
 import {
   GET_ALL_AGENDAS,
@@ -431,9 +434,31 @@ const AgendaState = ({ children }) => {
     });
   };
 
-  const handleUploadFile = async (id) => {
+  const handleDownloadTemplate = async (reservationId = null) => {
+    try {
+      const endpoint = reservationId
+        ? `/reservations/${reservationId}/participants/template`
+        : `/reservations/participants/template`;
+      const res = await clienteAxios.get(endpoint, {
+        responseType: "blob",
+      });
+      const fileName = reservationId
+        ? `Registro_Asistencia_Reserva_${reservationId}.xlsx`
+        : "Formato_Registro_Asistencia.xlsx";
+      fileDownload(res.data, fileName);
+    } catch (error) {
+      const link = document.createElement("a");
+      link.href = layoutparticipantes;
+      link.download = "Formato_Registro_Asistencia.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
+  const handleUploadFile = async (id, onSuccess = null) => {
     const { value: file } = await Swal.fire({
-      title: "Selecciona el archivo a subir",
+      title: "Subir / Actualizar Lista de Asistencia",
       html: `
       <style>
         .swal2-html-container {
@@ -447,9 +472,12 @@ const AgendaState = ({ children }) => {
         }
       </style>
 
-      <label style="margin-top:10px; display:block; font-weight:500;">
-        Solo archivos .xls, .xlsx o .csv
+      <label style="margin-top:8px; display:block; font-weight:500; color:#1B365D;">
+        Formato Registro y Control de Asistencia (.xlsx, .xls o .csv)
       </label>
+      <small style="display:block; color:#666; margin-top:4px;">
+        Al subir un nuevo archivo se actualizará la lista de participantes y sus calificaciones.
+      </small>
 
       <input 
         type="file" 
@@ -462,7 +490,7 @@ const AgendaState = ({ children }) => {
       showCancelButton: true,
       confirmButtonText: "Subir archivo",
       cancelButtonText: "Cancelar",
-      confirmButtonColor: "#3085d6",
+      confirmButtonColor: "#1B365D",
       cancelButtonColor: "#d33",
       focusConfirm: false,
 
@@ -488,20 +516,18 @@ const AgendaState = ({ children }) => {
       const res = await MethodPost(
         `/reservations/${id}/participants`,
         formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
       );
 
       Swal.fire({
-        title: "Archivo subido",
+        title: "Lista actualizada",
         text: res.data.message,
         icon: "success",
       });
 
       GetAgendas();
+      if (typeof onSuccess === "function") {
+        onSuccess(res.data);
+      }
     } catch (error) {
       let message = "Ocurrió un error al subir el archivo";
 
@@ -545,6 +571,7 @@ const AgendaState = ({ children }) => {
         GetAgendasAll,
         AddAgendasAdmin,
         handleUploadFile,
+        handleDownloadTemplate,
       }}
     >
       {children}
